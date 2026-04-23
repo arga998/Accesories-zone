@@ -1,4 +1,5 @@
 <?php
+// FILE: app/Http/Controllers/CartController.php
 
 namespace App\Http\Controllers;
 
@@ -31,6 +32,9 @@ class CartController extends Controller
         $product = Product::findOrFail($request->product_id);
 
         if ($product->stok < $request->quantity) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Stok tidak mencukupi!'], 422);
+            }
             return back()->with('error', 'Stok tidak mencukupi!');
         }
 
@@ -40,10 +44,7 @@ class CartController extends Controller
                         ->first();
 
         if ($existing) {
-            $newQty = $existing->quantity + $request->quantity;
-            if ($newQty > $product->stok) {
-                $newQty = $product->stok;
-            }
+            $newQty = min($existing->quantity + $request->quantity, $product->stok);
             $existing->update(['quantity' => $newQty]);
         } else {
             Cart::create([
@@ -54,29 +55,42 @@ class CartController extends Controller
             ]);
         }
 
-        // Redirect ke checkout kalau dari tombol Beli Sekarang
+        $cartCount = self::count();
+
         if ($request->has('redirect_checkout')) {
             return redirect()->route('checkout.index');
         }
 
-        return back()->with('success', 'Produk ditambahkan ke keranjang!');
+        // AJAX → return JSON untuk toast
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success'    => true,
+                'message'    => $product->product_name . ' ditambahkan ke keranjang!',
+                'cart_count' => $cartCount,
+                'product'    => [
+                    'name'  => $product->product_name,
+                    'price' => 'Rp' . number_format($product->price, 0, ',', '.'),
+                    'image' => $product->image ? asset('storage/' . $product->image) : null,
+                    'color' => $request->selected_color,
+                ],
+            ]);
+        }
+
+        return back()->with('cart_success', $product->product_name);
     }
 
     public function update(Request $request, $id)
     {
         $cart = Cart::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
         $request->validate(['quantity' => 'required|integer|min:1']);
-
         $product = Product::findOrFail($cart->product_id);
-        $qty     = min($request->quantity, $product->stok);
-        $cart->update(['quantity' => $qty]);
-
+        $cart->update(['quantity' => min($request->quantity, $product->stok)]);
         return back()->with('success', 'Keranjang diperbarui!');
     }
 
     public function remove($id)
     {
-        Cart::where('id', $id)->where('user_id', Auth::id())->delete();
+        Cart::where('id', $id)->where('user_id', Auth::id())->firstOrFail()->delete();
         return back()->with('success', 'Produk dihapus dari keranjang!');
     }
 

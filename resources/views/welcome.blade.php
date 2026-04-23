@@ -1,13 +1,34 @@
+{{-- FILE: resources/views/welcome.blade.php --}}
 @extends('layouts.app')
 @section('title', 'Accecories Zone – One for All')
 @section('content')
 
-{{-- ═══ HERO SLIDER ═══ --}}
+{{-- ═══ HERO SLIDER — dari database banner ═══ --}}
+@php
+    $banners = \App\Models\Banner::active()->get();
+    $totalSlides = $banners->count();
+@endphp
+@if($banners->isEmpty())
+    {{-- Fallback ke gambar statis jika belum ada banner --}}
+    @php $banners = collect([
+        (object)['image' => null, 'title' => 'Slide 1', 'id' => 1],
+        (object)['image' => null, 'title' => 'Slide 2', 'id' => 2],
+    ]); $totalSlides = 2;
+    @endphp
+@endif
 <section class="hero-slider">
     <div class="slider-track" id="sliderTrack">
-        <div class="slide"><img src="{{ asset('images/slider/slide-1.png') }}" alt="Promo 1"></div>
-        <div class="slide"><img src="{{ asset('images/slider/slide-2.png') }}" alt="Promo 2"></div>
-        <div class="slide"><img src="{{ asset('images/slider/slide-3.png') }}" alt="Promo 3"></div>
+        @foreach($banners as $banner)
+        <div class="slide">
+            @if($banner->image)
+                <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title ?? 'Banner' }}">
+            @else
+                <div style="width:100%;height:100%;background:linear-gradient(135deg,#0F172A,#1E293B);display:flex;align-items:center;justify-content:center;">
+                    <p style="color:rgba(255,255,255,0.3);font-size:18px;">Upload banner di Admin Panel</p>
+                </div>
+            @endif
+        </div>
+        @endforeach
     </div>
     <button class="slider-arrow slider-arrow--prev" onclick="prevSlide()">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
@@ -15,29 +36,72 @@
     <button class="slider-arrow slider-arrow--next" onclick="nextSlide()">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
     </button>
-    <div class="slider-dots">
-        <button class="dot active" onclick="goToSlide(0)"></button>
-        <button class="dot" onclick="goToSlide(1)"></button>
-        <button class="dot" onclick="goToSlide(2)"></button>
+    <div class="slider-dots" id="sliderDots">
+        @foreach($banners as $i => $banner)
+        <button class="dot {{ $i === 0 ? 'active' : '' }}" onclick="goToSlide({{ $i }})"></button>
+        @endforeach
     </div>
 </section>
 
 <div class="main-content">
 
-    {{-- PRODUK TERBARU — 4 kolom --}}
-    <section>
+    {{-- KATEGORI --}}
+    <section class="categories-section" data-aos="fade-up">
+        <div class="section-header centered">
+            <h2 class="section-title">Produk berdasarkan kategori</h2>
+        </div>
+
+        <div class="categories-slider-wrap">
+            @if($categories->count() > 4)
+            <button class="cat-arrow cat-arrow-prev" onclick="scrollCat(-1)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="cat-arrow cat-arrow-next" onclick="scrollCat(1)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="categories-slider" id="catSlider">
+            @else
+            <div class="categories-grid">
+            @endif
+                @forelse($categories as $category)
+                <a href="{{ route('products.index', ['category' => $category->category_id]) }}" class="category-card" data-aos="zoom-in" data-aos-delay="50">
+                    <div class="category-img-wrap">
+                        @if($category->image)
+                            <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->category_name }}">
+                        @else
+                            <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--gray-light);">📱</div>
+                        @endif
+                    </div>
+                    <span class="category-name">{{ $category->category_name }}</span>
+                </a>
+                @empty
+                @foreach([['icon'=>'🔌','name'=>'Chargers'],['icon'=>'🔋','name'=>'Power Banks'],['icon'=>'🔗','name'=>'Cables'],['icon'=>'📱','name'=>'Casing']] as $dummy)
+                <a href="#" class="category-card" data-aos="zoom-in" data-aos-delay="50">
+                    <div class="category-img-wrap">
+                        <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--gray-light);">{{ $dummy['icon'] }}</div>
+                    </div>
+                    <span class="category-name">{{ $dummy['name'] }}</span>
+                </a>
+                @endforeach
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    {{-- PRODUK TERBARU — 3 produk, grid 3 kolom --}}
+    <section data-aos="fade-up" style="margin-top: 48px;">
         <div class="section-header">
             <div>
                 <h2 class="section-title">Produk Terbaru</h2>
-                <p class="section-sub">Produk produk yang akan membuat hari anda lebih berwarna</p>
+                <p class="section-sub">Produk produk yang akan memmbuat hari mu lebih berwarna.</p>
             </div>
             <a href="{{ route('products.index') }}" class="see-all">Lihat Semua <span class="see-all-arrow"></span></a>
         </div>
 
-        {{-- 4 kolom di desktop, 2 kolom di mobile --}}
+        {{-- 4 kolom di desktop --}}
         <div class="products-grid">
             @forelse($latestProducts as $product)
-            <div class="product-card fade-up">
+            <div class="product-card" data-aos="fade-up" data-aos-delay="100">
                 <a href="{{ route('products.show', $product->product_id) }}">
                     <div class="product-img-wrap">
                         @if($product->image)
@@ -56,7 +120,7 @@
                     <div class="product-footer">
                         <span class="product-price">Rp{{ number_format($product->price, 0, ',', '.') }}</span>
                         @auth
-                        <form action="{{ route('cart.add') }}" method="POST">
+                        <form action="{{ route('cart.add') }}" method="POST" class="add-cart-form">
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->product_id }}">
                             <input type="hidden" name="quantity" value="1">
@@ -73,13 +137,13 @@
                 </div>
             </div>
             @empty
+            {{-- Dummy products --}}
             @foreach([
                 ['cat'=>'Charger','name'=>'Charger Fast Charging 33W','price'=>'40.000','icon'=>'🔌'],
                 ['cat'=>'Casing','name'=>'Case iPhone 15 Pro Transparan','price'=>'45.000','icon'=>'📱'],
                 ['cat'=>'Power Bank','name'=>'PowerBank 20000mAh USB-C','price'=>'120.000','icon'=>'🔋'],
-                ['cat'=>'Kabel','name'=>'Kabel Type-C 100W Braided','price'=>'35.000','icon'=>'🔗'],
             ] as $dummy)
-            <div class="product-card fade-up">
+            <div class="product-card" data-aos="fade-up" data-aos-delay="100">
                 <div class="product-img-wrap"><div class="product-img-placeholder">{{ $dummy['icon'] }}</div></div>
                 <div class="product-info">
                     <p class="product-cat">{{ $dummy['cat'] }}</p>
@@ -97,58 +161,15 @@
         </div>
     </section>
 
-    {{-- KATEGORI --}}
-    <section class="categories-section">
-        <div class="section-header centered">
-            <h2 class="section-title">Produk berdasarkan kategori</h2>
-        </div>
-
-        <div class="categories-slider-wrap">
-            @if($categories->count() > 4)
-            <button class="cat-arrow cat-arrow-prev" onclick="scrollCat(-1)">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button class="cat-arrow cat-arrow-next" onclick="scrollCat(1)">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-            <div class="categories-slider" id="catSlider">
-            @else
-            <div class="categories-grid">
-            @endif
-                @forelse($categories as $category)
-                <a href="{{ route('products.index', ['category' => $category->category_id]) }}" class="category-card">
-                    <div class="category-img-wrap">
-                        @if($category->image)
-                            <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->category_name }}">
-                        @else
-                            <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--gray-light);">📱</div>
-                        @endif
-                    </div>
-                    <span class="category-name">{{ $category->category_name }}</span>
-                </a>
-                @empty
-                @foreach([['icon'=>'🔌','name'=>'Chargers'],['icon'=>'🔋','name'=>'Power Banks'],['icon'=>'🔗','name'=>'Cables'],['icon'=>'📱','name'=>'Casing']] as $dummy)
-                <a href="#" class="category-card">
-                    <div class="category-img-wrap">
-                        <div style="width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--gray-light);">{{ $dummy['icon'] }}</div>
-                    </div>
-                    <span class="category-name">{{ $dummy['name'] }}</span>
-                </a>
-                @endforeach
-                @endforelse
-            </div>
-        </div>
-    </section>
-
 </div>
 
 @endsection
 
 @push('scripts')
 <script>
-let current = 0, total = 3;
+let current = 0, total = {{ $totalSlides }};
 const track = document.getElementById('sliderTrack');
-const dots  = document.querySelectorAll('.dot');
+const dots  = document.querySelectorAll('#sliderDots .dot');
 let timer;
 function goToSlide(i) {
     current = (i + total) % total;

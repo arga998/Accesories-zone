@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo e(asset('css/admin.css')); ?>">
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
@@ -102,6 +102,25 @@
                     <path d="M14 3.5 Q16.5 4 16.5 7 Q16.5 10 14 10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                 </svg>
                 Users
+            </a>
+
+            <a href="<?php echo e(route('admin.banners.index')); ?>" class="sidebar-item <?php echo e(request()->routeIs('admin.banners.*') ? 'active' : ''); ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" 
+                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <path d="M2 10h20"/>
+                    <circle cx="16" cy="15" r="1" fill="currentColor"/>
+                </svg>
+                Banner Slider
+            </a>
+            <a href="<?php echo e(route('admin.vouchers.index')); ?>" class="sidebar-item <?php echo e(request()->routeIs('admin.vouchers.*') ? 'active' : ''); ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" 
+                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M12 7v10"/>
+                    <circle cx="12" cy="12" r="1" fill="currentColor"/>
+                </svg>
+                Voucher
             </a>
 
         </nav>
@@ -212,6 +231,7 @@
     </div>
 </div>
 
+
 <?php echo $__env->yieldPushContent('scripts'); ?>
 <script>
 function toggleSidebar() {
@@ -272,6 +292,14 @@ if (searchInput) {
         }
     });
 }
+</script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 800,
+        once: true,
+        offset: 50,
+    });
 </script>
 </body>
 </html><?php /**PATH C:\E Commerce1\AccesZone\resources\views/admin/layouts/sidebar.blade.php ENDPATH**/ ?>

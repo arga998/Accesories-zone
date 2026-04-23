@@ -20,6 +20,8 @@ class Order extends Model
         'order_date',
         'payment_date',
         'snap_token',
+        'voucher_code',
+        'discount_amount',
     ];
 
     public function user()

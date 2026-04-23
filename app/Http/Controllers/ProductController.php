@@ -63,7 +63,7 @@ class ProductController extends Controller
         $relatedProducts = Product::with('category')
                             ->where('category_id', $product->category_id)
                             ->where('product_id', '!=', $product->product_id)
-                            ->take(4)
+                            ->take(8)
                             ->get();
 
         return view('products.show', compact('product', 'relatedProducts'));

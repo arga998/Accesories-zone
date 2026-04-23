@@ -159,7 +159,7 @@
                 </div>
 
                 {{-- Form Keranjang (hidden) — dikirim via JS --}}
-                <form action="{{ route('cart.add') }}" method="POST" id="addCartForm">
+                <form action="{{ route('cart.add') }}" method="POST" id="addCartForm" class="add-cart-form">
                     @csrf
                     <input type="hidden" name="product_id"     value="{{ $product->product_id }}">
                     <input type="hidden" name="quantity"       id="cartQty" value="1">
@@ -210,8 +210,8 @@
 <div class="featured-products-section">
     <div class="section-header">
         <div>
-            <h2 class="section-title">Featured Products</h2>
-            <p class="section-sub">Our most loved tech essentials, hand-picked for you.</p>
+            <h2 class="section-title">Produk Serupa</h2>
+            <p class="section-sub">Pilihan produk lain di kategori yang sama.</p>
         </div>
         <a href="{{ route('products.index') }}" class="see-all">
             Lihat Semua <span class="see-all-arrow"></span>
@@ -219,7 +219,7 @@
     </div>
     <div class="products-grid" id="featuredGrid">
         @foreach($relatedProducts as $i => $related)
-        <div class="product-card {{ $i >= 4 ? 'product-card-hidden' : '' }}">
+        <div class="product-card {{ $i >= 4 ? 'product-card-hidden extra-product' : '' }}">
             <a href="{{ route('products.show', $related->product_id) }}">
                 <div class="product-img-wrap">
                     @if($related->image)
@@ -238,7 +238,7 @@
                 <div class="product-footer">
                     <span class="product-price">Rp{{ number_format($related->price, 0, ',', '.') }}</span>
                     @auth
-                    <form action="{{ route('cart.add') }}" method="POST">
+                    <form action="{{ route('cart.add') }}" method="POST" class="add-cart-form">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $related->product_id }}">
                         <input type="hidden" name="quantity" value="1">
@@ -384,14 +384,14 @@ window.addEventListener('DOMContentLoaded', () => {
 // ─── Load More ─────────────────────────────────────────────
 let loaded = false;
 function loadMore() {
-    const hidden = document.querySelectorAll('.product-card-hidden');
+    const extras = document.querySelectorAll('.extra-product');
     const btn    = document.getElementById('loadMoreBtn');
     if (!loaded) {
-        hidden.forEach(c => c.classList.remove('product-card-hidden'));
+        extras.forEach(c => c.classList.remove('product-card-hidden'));
         btn.textContent = 'Sembunyikan ▴';
         loaded = true;
     } else {
-        hidden.forEach(c => c.classList.add('product-card-hidden'));
+        extras.forEach(c => c.classList.add('product-card-hidden'));
         btn.textContent = 'Tampilkan Lebih Banyak ▾';
         loaded = false;
     }

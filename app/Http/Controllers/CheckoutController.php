@@ -7,6 +7,8 @@ use App\Models\Cart;
 use App\Models\DetailOrder;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Voucher;
+use App\Models\VoucherUse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Midtrans\Config;
@@ -53,6 +55,7 @@ class CheckoutController extends Controller
             'receiver_name' => 'required|string|max:100',
             'phone'         => 'required|string|max:20',
             'address'       => 'required|string',
+            'voucher_code'  => 'nullable|string|max:50',
         ]);
 
         $user  = Auth::user();
@@ -72,7 +75,24 @@ class CheckoutController extends Controller
             }
         }
 
-        $total = $carts->sum(fn($c) => ($c->product->price ?? 0) * $c->quantity);
+        $subtotal = $carts->sum(fn($c) => ($c->product->price ?? 0) * $c->quantity);
+        $discount = 0;
+        $voucherCode = null;
+        $voucherModel = null;
+
+        // Proses voucher
+        if ($request->filled('voucher_code')) {
+            $voucherModel = Voucher::where('code', strtoupper($request->voucher_code))->first();
+            if ($voucherModel) {
+                $result = $voucherModel->validate($subtotal, $user->id);
+                if ($result['valid']) {
+                    $discount    = $result['discount'];
+                    $voucherCode = $voucherModel->code;
+                }
+            }
+        }
+
+        $total = max(0, $subtotal - $discount);
 
         // ── Buat Order ─────────────────────────────────────
         $order = Order::create([
@@ -80,12 +100,25 @@ class CheckoutController extends Controller
             'receiver_name'   => $request->receiver_name,
             'receiver_phone'  => $request->phone,
             'shipping_address'=> $request->address,
+            'voucher_code'    => $voucherCode,
+            'discount_amount' => $discount,
             'total_price'     => $total,
             'payment_method'  => null,
             'payment_status'  => 'pending',
             'snap_token'      => null,
             'order_date'      => now(),
         ]);
+
+        // ── Catat pemakaian voucher ───────────────────────────
+        if ($voucherModel && $discount > 0) {
+            VoucherUse::create([
+                'voucher_id'      => $voucherModel->id,
+                'user_id'         => $user->id,
+                'order_id'        => $order->order_id,
+                'discount_amount' => $discount,
+            ]);
+            $voucherModel->increment('used_count');
+        }
 
         // ── Detail Order + Kurangi Stok ────────────────────
         foreach ($carts as $cart) {
@@ -115,6 +148,16 @@ class CheckoutController extends Controller
                 'quantity' => (int) $c->quantity,
                 'name'     => substr($c->product->product_name ?? 'Produk', 0, 50),
             ])->values()->toArray();
+
+            // Tambahkan diskon voucher sebagai item negatif
+            if ($discount > 0) {
+                $items[] = [
+                    'id'       => 'VOUCHER',
+                    'price'    => -(int) $discount,
+                    'quantity' => 1,
+                    'name'     => 'Diskon Voucher (' . $voucherCode . ')',
+                ];
+            }
 
             $snapToken = Snap::getSnapToken([
                 'transaction_details' => [

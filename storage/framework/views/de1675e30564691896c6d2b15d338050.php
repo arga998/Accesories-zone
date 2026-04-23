@@ -6,19 +6,19 @@
 <h1 class="admin-page-title">Dashboard</h1>
 
 <div class="stat-cards">
-    <div class="stat-card">
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="0">
         <p class="stat-label">Total Produk</p>
         <p class="stat-value"><?php echo e($totalProducts); ?></p>
     </div>
-    <div class="stat-card">
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="50">
         <p class="stat-label">Total Pesanan</p>
         <p class="stat-value"><?php echo e($totalOrders); ?></p>
     </div>
-    <div class="stat-card">
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
         <p class="stat-label">Total Pengguna</p>
         <p class="stat-value"><?php echo e($totalUsers); ?></p>
     </div>
-    <div class="stat-card">
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="150">
         <p class="stat-label">Total Pendapatan</p>
         <p class="stat-value stat-value--revenue">
             Rp<?php echo e(number_format($totalRevenue, 0, ',', '.')); ?>
@@ -27,7 +27,7 @@
     </div>
 </div>
 
-<div class="admin-table-card">
+<div class="admin-table-card" data-aos="fade-up" data-aos-delay="200">
     <div class="admin-table-header">
         <h2 class="admin-table-title">Order Terbaru</h2>
         <a href="<?php echo e(route('admin.orders.index')); ?>" class="admin-table-link">Lihat Semua</a>

@@ -97,4 +97,25 @@ Route::get('/pages/privacy',      fn() => view('pages.privacy'))->name('pages.pr
 Route::get('/pages/terms',        fn() => view('pages.terms'))->name('pages.terms');
 Route::get('/tentang-kami',       fn() => view('pages.about'))->name('pages.about');
 
+
+// ─── Banner Routes (Admin) ──────────────────────────────────
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/banners',                   [\App\Http\Controllers\Admin\BannerController::class, 'index'])->name('banners.index');
+    Route::post('/banners',                  [\App\Http\Controllers\Admin\BannerController::class, 'store'])->name('banners.store');
+    Route::patch('/banners/{banner}/toggle', [\App\Http\Controllers\Admin\BannerController::class, 'toggleActive'])->name('banners.toggle');
+    Route::patch('/banners/{banner}/up',     [\App\Http\Controllers\Admin\BannerController::class, 'moveUp'])->name('banners.moveUp');
+    Route::patch('/banners/{banner}/down',   [\App\Http\Controllers\Admin\BannerController::class, 'moveDown'])->name('banners.moveDown');
+    Route::delete('/banners/{banner}',       [\App\Http\Controllers\Admin\BannerController::class, 'destroy'])->name('banners.destroy');
+});
+
+// ─── Voucher Routes (Admin) ─────────────────────────────────
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::resource('vouchers', \App\Http\Controllers\Admin\VoucherController::class);
+});
+
+// ─── Voucher Check (Customer AJAX) ─────────────────────────
+Route::post('/voucher/check', [\App\Http\Controllers\VoucherController::class, 'check'])
+     ->name('voucher.check')
+     ->middleware('auth');
+
 require __DIR__.'/auth.php';

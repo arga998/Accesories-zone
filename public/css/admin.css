@@ -871,3 +871,115 @@ select.form-input   { cursor: pointer; }
     .filter-tabs { gap: 6px; }
     .filter-tab { padding: 7px 12px; font-size: 12px; }
 }
+
+/* ============================================================
+   TEMA BARU: LAVENDER × CYAN FRESH (REVISI)
+   ============================================================ */
+
+/* ── ADMIN SIDEBAR ── */
+.admin-sidebar {
+    background: linear-gradient(180deg, #2D1B69 0%, #4C1D95 100%) !important;
+    border-right: 1px solid #C4B5FD !important;
+}
+.sidebar-item {
+    color: rgba(255,255,255,0.75) !important;
+}
+.sidebar-item:hover,
+.sidebar-item.active {
+    background: rgba(124,58,237,0.25) !important;
+    color: #FFFFFF !important;
+    border-left: 3px solid #06B6D4 !important;
+}
+.sidebar-logo {
+    background: #1E1154 !important;
+    border-bottom: 1px solid rgba(196,181,253,0.2) !important;
+}
+
+/* ── ADMIN TOPBAR ── */
+.admin-header {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #DDD6FE !important;
+    color: #2D1B69 !important;
+}
+.admin-header .admin-user-name { color: #2D1B69 !important; font-weight: 700 !important; }
+.admin-header .admin-notif-btn, .hamburger-btn svg, .admin-user-role { color: #7C3AED !important; stroke: #7C3AED !important; }
+
+/* ── ADMIN CARD / STAT ── */
+.stat-card, .admin-table-card, .form-card {
+    background: #FFFFFF !important;
+    border: 1px solid #DDD6FE !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 16px rgba(124,58,237,0.06) !important;
+}
+.stat-card:hover {
+    box-shadow: 0 8px 32px rgba(124,58,237,0.14) !important;
+}
+.stat-card .card-icon {
+    background: #EDE9FE !important;
+    color: #7C3AED !important;
+    border-radius: 10px !important;
+}
+.stat-value { color: #2D1B69 !important; font-weight: 700 !important; }
+.stat-label { color: #9CA3AF !important; }
+
+/* ── ADMIN TOMBOL ── */
+.btn-primary   { background: #7C3AED !important; color: #FFFFFF !important; border-radius: 8px !important; border: none !important; }
+.btn-primary:hover { background: #6D28D9 !important; }
+.btn-secondary { border: 1px solid #DDD6FE !important; color: #7C3AED !important; background: #EDE9FE !important; border-radius: 8px !important; }
+.btn-secondary:hover { background: #7C3AED !important; color: #FFFFFF !important; }
+.btn-delete    { background: #EF5350 !important; color: #FFFFFF !important; border-radius: 8px !important; border: none !important; }
+.btn-edit      { background: #06B6D4 !important; color: #FFFFFF !important; border-radius: 8px !important; border: none !important; }
+.btn-edit:hover { background: #0891B2 !important; }
+
+/* ── ADMIN TABEL ── */
+.admin-table thead th { background: #EDE9FE !important; color: #2D1B69 !important; border-bottom: 1px solid #DDD6FE !important; }
+.admin-table tbody tr:hover td { background: #F5F3FF !important; }
+.admin-table td { border-color: #DDD6FE !important; color: #374151 !important; }
+
+/* ── ADMIN FORM ── */
+.form-input:focus, .form-select:focus, textarea.form-input:focus {
+    border-color: #7C3AED !important;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12) !important;
+    outline: none !important;
+}
+.form-label { color: #2D1B69 !important; font-weight: 600 !important; }
+
+/* ── ADMIN BADGE ── */
+.status-badge.active, .status-completed   { background: #EDE9FE !important; color: #6D28D9 !important; }
+.status-badge.inactive, .status-cancelled { background: #F3F4F6 !important; color: #6B7280 !important; }
+.status-badge.new, .status-pending        { background: #CFFAFE !important; color: #0891B2 !important; }
+
+/* ── ADMIN BACKGROUND ── */
+.admin-body, .admin-main { background: #F5F3FF !important; }
+.admin-page-title, .admin-table-title { color: #2D1B69 !important; font-weight: 700 !important; }
+
+/* ── ADMIN AVATAR ── */
+.admin-avatar { background: #7C3AED !important; }
+
+/* ── ADMIN PAGINATION ── */
+.table-pagination .active .page-link,
+.table-pagination span[aria-current="page"] span {
+    background: #7C3AED !important;
+    border-color: #7C3AED !important;
+    color: #fff !important;
+}
+.page-btn--active {
+    background: #7C3AED !important;
+    border-color: #7C3AED !important;
+}
+.page-btn--arrow {
+    color: #7C3AED !important;
+}
+
+/* ── ADMIN FILTER TABS ── */
+.filter-tab.active { background: #7C3AED !important; color: #fff !important; border-color: #7C3AED !important; }
+.filter-tab:hover { border-color: #7C3AED !important; color: #7C3AED !important; }
+
+/* ── ADMIN SIDEBAR BADGE ── */
+.sidebar-badge { background: #06B6D4 !important; }
+
+/* ── ADMIN SIDEBAR FOOTER ── */
+.sidebar-settings-link { color: rgba(255,255,255,0.6) !important; }
+.sidebar-settings-link:hover { background: rgba(255,255,255,0.06) !important; color: #fff !important; }
+.sidebar-logout { color: #F9A8D4 !important; }
+.sidebar-logout:hover { background: rgba(249,168,212,0.1) !important; }

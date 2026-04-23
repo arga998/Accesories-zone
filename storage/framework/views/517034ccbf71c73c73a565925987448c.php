@@ -161,7 +161,7 @@
                 </div>
 
                 
-                <form action="<?php echo e(route('cart.add')); ?>" method="POST" id="addCartForm">
+                <form action="<?php echo e(route('cart.add')); ?>" method="POST" id="addCartForm" class="add-cart-form">
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="product_id"     value="<?php echo e($product->product_id); ?>">
                     <input type="hidden" name="quantity"       id="cartQty" value="1">
@@ -212,8 +212,8 @@
 <div class="featured-products-section">
     <div class="section-header">
         <div>
-            <h2 class="section-title">Featured Products</h2>
-            <p class="section-sub">Our most loved tech essentials, hand-picked for you.</p>
+            <h2 class="section-title">Produk Serupa</h2>
+            <p class="section-sub">Pilihan produk lain di kategori yang sama.</p>
         </div>
         <a href="<?php echo e(route('products.index')); ?>" class="see-all">
             Lihat Semua <span class="see-all-arrow"></span>
@@ -221,7 +221,7 @@
     </div>
     <div class="products-grid" id="featuredGrid">
         <?php $__currentLoopData = $relatedProducts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $i => $related): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-        <div class="product-card <?php echo e($i >= 4 ? 'product-card-hidden' : ''); ?>">
+        <div class="product-card <?php echo e($i >= 4 ? 'product-card-hidden extra-product' : ''); ?>">
             <a href="<?php echo e(route('products.show', $related->product_id)); ?>">
                 <div class="product-img-wrap">
                     <?php if($related->image): ?>
@@ -240,7 +240,7 @@
                 <div class="product-footer">
                     <span class="product-price">Rp<?php echo e(number_format($related->price, 0, ',', '.')); ?></span>
                     <?php if(auth()->guard()->check()): ?>
-                    <form action="<?php echo e(route('cart.add')); ?>" method="POST">
+                    <form action="<?php echo e(route('cart.add')); ?>" method="POST" class="add-cart-form">
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="product_id" value="<?php echo e($related->product_id); ?>">
                         <input type="hidden" name="quantity" value="1">
@@ -386,14 +386,14 @@ window.addEventListener('DOMContentLoaded', () => {
 // ─── Load More ─────────────────────────────────────────────
 let loaded = false;
 function loadMore() {
-    const hidden = document.querySelectorAll('.product-card-hidden');
+    const extras = document.querySelectorAll('.extra-product');
     const btn    = document.getElementById('loadMoreBtn');
     if (!loaded) {
-        hidden.forEach(c => c.classList.remove('product-card-hidden'));
+        extras.forEach(c => c.classList.remove('product-card-hidden'));
         btn.textContent = 'Sembunyikan ▴';
         loaded = true;
     } else {
-        hidden.forEach(c => c.classList.add('product-card-hidden'));
+        extras.forEach(c => c.classList.add('product-card-hidden'));
         btn.textContent = 'Tampilkan Lebih Banyak ▾';
         loaded = false;
     }
